@@ -1,18 +1,44 @@
-# Congress RAG Scraper
+<div align="center">
 
-Python scraper for `https://lawmaker.twreporter.org/congress`.
+# Congress RAG
 
-It builds a local SQLite + JSONL knowledge base for RAG workflows:
+**把立法院逐字稿整理成可供 RAG 使用的本機知識庫**
 
-- Legislative Yuan meetings and sessions
-- Committees
-- Legislators
-- Topics
-- Speech transcript pages (`/congress/a/{slug}`)
-- Speech-to-topic relationships
-- Timestamp checkpoints for incremental updates
+Turn Taiwan's Legislative Yuan transcripts into a local, RAG-ready knowledge base.
 
-The crawler uses the public `sitemap.xml` as the source of truth for changed URLs and public JSON endpoints for structured metadata.
+<p>
+  <img src="https://img.shields.io/badge/version-0.1.0-1F6FEB" alt="Version 0.1.0">
+  <img src="https://img.shields.io/badge/python-3.11%2B-1F6FEB" alt="Python 3.11+">
+  <img src="https://img.shields.io/badge/storage-SQLite%20%7C%20JSONL-1F6FEB" alt="SQLite and JSONL">
+</p>
+
+[Install](#install) · [Quick start](#quick-start) · [Storage](#storage) · [RAG handoff](#rag-handoff) · [CLI chat](#openai-cli-chat)
+
+</div>
+
+Congress RAG collects public data from [lawmaker.twreporter.org](https://lawmaker.twreporter.org/congress), stores it in SQLite, and exports chunks ready for embedding.
+
+```mermaid
+flowchart LR
+    A[Sitemap and public JSON] --> B[congress-rag sync]
+    B --> C[(SQLite)]
+    C --> D[JSONL export]
+    C --> E[RAG chunks]
+    E --> F[CLI chat]
+```
+
+## Highlights
+
+| | |
+| --- | --- |
+| **Structured data** | Meetings, sessions, committees, legislators, topics and full speech transcripts, with speech-to-topic links. |
+| **Incremental sync** | Re-fetches only speeches whose sitemap timestamp has changed. |
+| **Gentle crawling** | Shared request spacing, random jitter and exponential backoff. |
+| **RAG output** | Chunks carry source URL, date and topic metadata. |
+| **Terminal chat** | Ask questions over the local chunks with an OpenAI model. |
+
+> [!NOTE]
+> Transcripts come from a third-party site. Check its terms before redistributing the data. This is an independent project.
 
 ## Install
 
